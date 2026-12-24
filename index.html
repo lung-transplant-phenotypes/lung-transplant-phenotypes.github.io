@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">
+  <title>Lung transplant phenotype calculator</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./model.js"></script>
+  <script defer src="./engine.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" aria-hidden="true">
+    <path d="M23 5v13l-7 7m13-20v13l7 7M19 14C13 13 4 30 5 40c1 6 7 4 13 1 4-2 5-4 5-9V22m10-8c6-1 15 16 14 26-1 6-7 4-13 1-4-2-5-4-5-9V22"/>
+    <path d="M23 10h6M16 25l-5 9m5-9 1 6m19-6 5 9m-5-9-1 6"/></svg>
+    <span>Lung Transplant Research</span></div>
+  <div class="badge">Research use only</div>
+</div></header>
+<main class="wrap">
+  <section class="intro"><h1>Recipient–donor phenotype calculator</h1>
+    <p id="intro">Enter transplant characteristics to classify the recipient and donor.</p>
+  </section>
+  <noscript>Enable JavaScript to use this calculator. All calculations run in your browser.</noscript>
+  <div id="critical" role="alert" hidden></div>
+  <form id="form" autocomplete="off" novalidate>
+    <div class="layout">
+      <div class="inputs">
+        <section class="card">
+          <div class="section-head"><h2><span class="tag">01</span>Recipient</h2>
+            <div class="tools"><button type="button" id="example">Load example</button><button type="button" id="reset">Clear</button></div>
+          </div>
+          <div id="recipient" class="fields"></div>
+          <p id="scale" class="hint" hidden>Enter functional status on a 0.1–1.0 scale. For example, 50 out of 100 corresponds to 0.5.</p>
+        </section>
+        <section class="card">
+          <div class="section-head"><h2><span class="tag">02</span>Donor</h2></div>
+          <div id="donor" class="fields"></div>
+          <p id="pf" class="hint" hidden>For the P/F ratio, divide PaO₂ in mmHg by FiO₂ as a fraction. For example, 200 / 0.50 = 400.</p>
+        </section>
+        <label class="option"><input id="impute" type="checkbox"><span>Use development cohort medians or modes for missing values</span></label>
+      </div>
+      <aside>
+        <section class="output" aria-labelledby="heading">
+          <div class="result-top"><div class="result-header"><h2 id="heading">Classification</h2><span id="progress"></span></div>
+            <div id="result" aria-live="polite" aria-atomic="true" tabindex="-1"></div>
+          </div>
+          <div class="actions">
+            <p id="error" role="alert" hidden></p>
+            <button type="submit" id="calculate" disabled>Calculate <span aria-hidden="true">→</span></button>
+            <p class="secure"><svg width="14" height="15" viewBox="0 0 16 17" stroke="currentColor" fill="none" stroke-width="1.4" aria-hidden="true"><rect x="2" y="7" width="12" height="9" rx="2"/><path d="M5 7V4a3 3 0 0 1 6 0v3M8 10v3"/></svg>Values stay in this browser.</p>
+          </div>
+          <div id="details" hidden></div>
+        </section>
+        <div class="scope"><h3>Scope of use</h3>
+          <p>Developed for research on adult recipients of a first single or bilateral lung transplant in the US registry.</p>
+          <p>Do not use for diagnosis, treatment, organ allocation or donor acceptance. This tool does not estimate an individual’s survival.</p>
+        </div>
+      </aside>
+    </div>
+  </form>
+  <details class="methods"><summary>Model and interpretation</summary>
+    <p>Two multinomial logistic classifiers assign recipient and donor phenotypes. Each selects the class with the highest linear score. Class probabilities describe phenotype assignment only.</p>
+    <p id="method-grade" hidden>The combination of the two predicted phenotypes determines the estimated grade. The mapping was derived by Ward clustering of adjusted log hazard ratios for 15 combinations in the development cohort.</p>
+    <p>Continuous values within the accepted range are clipped to the development cohort’s 1st and 99th percentiles. Missing entries require explicit permission to use the stored median or mode. Out-of-range values must be corrected.</p>
+    <p id="precision"></p>
+  </details>
+  <footer><span>For research use only</span><span>No identifiers or follow-up information required</span></footer>
+</main>
+</body></html>
