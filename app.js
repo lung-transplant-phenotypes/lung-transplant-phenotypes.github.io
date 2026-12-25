@@ -28,7 +28,7 @@
   const binaryLabels = f => f.key.endsWith("_Sex") ? ["Female","Male"] : ["No","Yes"];
   const priority = f => priorities.includes(f.key) ? priorities.indexOf(f.key) : 99;
   if (model.mapping) {
-    $("intro").textContent = "Classify the recipient and donor and estimate their combined grade at transplantation.";
+    $("intro").textContent = "Identify recipient and donor phenotypes and their posttransplant mortality risk group.";
     $("method-grade").hidden = false;
   }
   $("precision").textContent = model.source === "tables"
@@ -76,16 +76,28 @@
       $(key+"Error").textContent = "";
     });
   }
-  function state(prediction) {
+  // These exported class IDs predate the ordering used in the paper.
+  // Translate after scoring, including the probabilities. Keep the fitted model intact.
+  const paperId = label => ({ R1:"R2", R2:"R1" })[label] || label;
+  const riskName = { I:"Low risk", II:"Intermediate risk", III:"High risk" };
+  function displayResult(raw) {
+    if (!raw) return null;
+    const R = { ...raw.R, label:paperId(raw.R.label),
+      probabilities: raw.R.probabilities.map(({label,p}) => ({label:paperId(label),p}))
+        .sort((a,b) => a.label.localeCompare(b.label)) };
+    return { ...raw, R, pair:R.label + raw.D.label };
+  }
+  function state(raw) {
+    const prediction = displayResult(raw);
     const root = $("result");
     root.replaceChildren();
     const count = [...controls.values()].filter(c => c.value.trim()!=="").length;
     $("progress").textContent = count+" / "+fields.length+" fields";
     $("details").replaceChildren();
     $("details").hidden = true;
-    const value = !prediction ? "—" : model.mapping ? "Grade "+prediction.grade : prediction.pair;
-    root.append(el("div",model.mapping ? "Estimated combined grade" : "Phenotype pair","eyebrow"),
-                el("strong",value,"grade"));
+    const value = !prediction ? "—" : model.mapping ? riskName[prediction.grade] : prediction.pair;
+    root.append(el("div",model.mapping ? "Posttransplant mortality risk group" : "Phenotype pair","eyebrow"),
+                el("strong",value,"risk-result"));
     const pair = el("div",null,"pair");
     for (const side of ["R","D"]) {
       const cell = el("div");
@@ -99,7 +111,7 @@
       return;
     }
     root.append(el("p", (sample ? "Illustrative example. " : "") +
-        (model.mapping ? "Predicted pair "+prediction.pair+"." : "Phenotype classification only."),"note"));
+        (model.mapping ? "Phenotype pair "+prediction.pair+"." : "Phenotype classification only."),"note"));
     const details = $("details");
     details.hidden = false;
     if (prediction.changes.length) {

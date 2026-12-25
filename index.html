@@ -7,10 +7,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">
   <title>Lung transplant phenotype calculator</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=paper-1">
   <script defer src="./model.js"></script>
   <script defer src="./engine.js"></script>
-  <script defer src="./app.js"></script>
+  <script defer src="./app.js?v=paper-1"></script>
 </head>
 <body>
 <header><div class="wrap bar">
@@ -64,7 +64,7 @@
   </form>
   <details class="methods"><summary>Model and interpretation</summary>
     <p>Two multinomial logistic classifiers assign recipient and donor phenotypes. Each selects the class with the highest linear score. Class probabilities describe phenotype assignment only.</p>
-    <p id="method-grade" hidden>The combination of the two predicted phenotypes determines the estimated grade. The mapping was derived by Ward clustering of adjusted log hazard ratios for 15 combinations in the development cohort.</p>
+    <p id="method-grade" hidden>The 15 recipient–donor combinations were grouped by Ward clustering of adjusted log hazard ratios for death in the development cohort. Low, intermediate, and high risk refer to relative mortality in groups of transplant recipients. They do not indicate donor organ quality or predict an individual’s survival.</p>
     <p>Continuous values within the accepted range are clipped to the development cohort’s 1st and 99th percentiles. Missing entries require explicit permission to use the stored median or mode. Out-of-range values must be corrected.</p>
     <p id="precision"></p>
   </details>
